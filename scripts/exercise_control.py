@@ -2,8 +2,8 @@
 """Deterministic exercise state/evidence control. Stdlib only.
 
 Sole intended writer of .exercise/state.json and evidence/proof renders.
-Gate approvals are user-terminal actions; the OpenCode guard denies agents
-invoking them. This is tamper-evident workflow control, not an OS boundary.
+Gate approvals are user permission-prompt actions; the OpenCode guard
+converts exact gate commands to ask only in the correct phase. This is tamper-evident workflow control, not an OS boundary.
 """
 import argparse, hashlib, json, os, re, shutil, subprocess, sys, tempfile, uuid
 from datetime import datetime, timezone
@@ -224,7 +224,7 @@ def render_proof(root,s,verify_obj):
     lines=["# Proof bundle","",f"- Phase: `{s['phase']}`",f"- Tree hash: `{th}`",
       f"- Verify mode: **{verify_obj.get('mode','unknown').upper()}**",
       f"- Static checks: {sum(c['status']=='pass' for c in verify_obj.get('checks',[]))} pass / {sum(c['status']=='fail' for c in verify_obj.get('checks',[]))} fail",
-      "- Gate 2 is instructor-only in their terminal. Unproven work can only become `approved_unproven`, never `approved`.",""]
+      "- Gate 2 requires the instructor to click Allow once on the OpenCode permission prompt. Unproven work can only become `approved_unproven`, never `approved`.",""]
     if verify_obj.get("mode")=="unproven":
         lines += ["## UNPROVEN",verify_obj.get("unproven",{}).get("reason","VM proof unavailable."),"","Exact commands:"]+[f"- `{c}`" for c in verify_obj.get("unproven",{}).get("exact_commands",[])]+[""]
     (root/"PROOF.md").write_text("\n".join(lines))
@@ -262,7 +262,7 @@ def cmd_research_complete(args):
     s["exercise"]=contract.get("name","") if contract else ""
     evidence_write(root,"research",{"hashes":s["hashes"],"claims":claims})
     transition(root,s,"gate1_pending","agent","research-complete")
-    print("Instructor: review RESEARCH.md/PLAN.md, then in your terminal run: python3 scripts/exercise_control.py gate1-approve")
+    print("Instructor: review RESEARCH.md/PLAN.md, then click Allow once on the Gate 1 permission prompt (manual fallback: python3 scripts/exercise_control.py gate1-approve)")
     return 0
 def cmd_gate1(args):
     root=root_of(args); s=load_state(root)
@@ -270,9 +270,9 @@ def cmd_gate1(args):
     current=file_hashes(root,["EXERCISE-SPEC.md","RESEARCH.md","PLAN.md","exercise.json"])
     if current!=s.get("hashes"): raise SystemExit(f"FAIL Gate 1 artefacts changed since research-complete\napproved-candidate={s.get('hashes')}\ncurrent={current}")
     if args.action=="gate1-reject":
-        transition(root,s,"research","user-terminal",args.reason or "Gate 1 rejected"); return 0
+        transition(root,s,"research","user-permission",args.reason or "Gate 1 rejected"); return 0
     s["gate1"]={"approved_at":now(),"hashes":current}
-    transition(root,s,"building","user-terminal","Gate 1 approved"); return 0
+    transition(root,s,"building","user-permission","Gate 1 approved"); return 0
 def find_pytest_python(root):
     for cand in [root/".venv/bin/python",Path("/tmp/opencode/venv/bin/python"),Path(sys.executable)]:
         if cand.exists():
@@ -344,7 +344,7 @@ def cmd_verify(args):
         return 1
     transition(root,s,"gate2_pending","agent",f"verify {mode}")
     print(f"verify PASS static/reports; mode={mode}; evidence={p}")
-    print("Instructor Gate 2 in your terminal: python3 scripts/exercise_control.py "+("gate2-approve" if mode=="proven" else "gate2-approve-unproven --acknowledge-unproven"))
+    print("Instructor: click Allow once on the Gate 2 permission prompt (manual fallback: python3 scripts/exercise_control.py "+("gate2-approve" if mode=="proven" else "gate2-approve-unproven --acknowledge-unproven")+")")
     return 0
 def cmd_gate2(args):
     root=root_of(args); s=load_state(root)
@@ -354,12 +354,12 @@ def cmd_gate2(args):
     mode=verify.get("mode")
     if args.action=="gate2-approve":
         if mode!="proven": raise SystemExit("FAIL cannot approve unproven exercise as approved; use gate2-approve-unproven --acknowledge-unproven")
-        s["gate2"]={"approved_at":now(),"mode":mode,"tree_hash":th}; transition(root,s,"approved","user-terminal","Gate 2 approved")
+        s["gate2"]={"approved_at":now(),"mode":mode,"tree_hash":th}; transition(root,s,"approved","user-permission","Gate 2 approved")
     else:
         if not args.acknowledge_unproven: raise SystemExit("FAIL pass --acknowledge-unproven")
         if mode!="unproven": raise SystemExit("FAIL gate2-approve-unproven only for unproven verify")
         s["gate2"]={"approved_at":now(),"mode":mode,"tree_hash":th,"acknowledged_unproven":True}
-        transition(root,s,"approved_unproven","user-terminal","Gate 2 approved as UNPROVEN")
+        transition(root,s,"approved_unproven","user-permission","Gate 2 approved as UNPROVEN")
     return 0
 def cmd_reopen(args):
     root=root_of(args); s=load_state(root)

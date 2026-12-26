@@ -47,3 +47,12 @@ test("follow-up iterate and re-research routes",()=>{
  assert.equal(shell("building","python3 scripts/exercise_control.py re-research"),null)
  assert.equal(shell("approved","python3 scripts/exercise_control.py gate2-approve").effect,"deny")
 })
+test("gates use native ask prompt only in correct phase",()=>{
+ assert.equal(shell("gate1_pending","python3 scripts/exercise_control.py gate1-approve").effect,"ask")
+ assert.equal(shell("research","python3 scripts/exercise_control.py gate1-approve").effect,"deny")
+ assert.equal(shell("building","python3 scripts/exercise_control.py gate1-approve").effect,"deny")
+ assert.equal(shell("gate2_pending","python3 scripts/exercise_control.py gate2-approve").effect,"ask")
+ assert.equal(shell("gate2_pending","python3 scripts/exercise_control.py gate2-approve-unproven --acknowledge-unproven").effect,"ask")
+ assert.equal(shell("gate2_pending","python3 scripts/exercise_control.py gate2-approve-unproven").effect,"deny")
+ assert.equal(shell("gate1_pending","python3 scripts/exercise_control.py gate1-approve extra").effect,"deny")
+})

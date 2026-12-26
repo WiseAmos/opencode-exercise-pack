@@ -75,8 +75,8 @@ The instructor brings the idea; the agent researches how to build it correctly.
 
 ## Harness enforcement
 - State, evidence, PROOF.md and VERIFY-REPORT.md are written only by `scripts/exercise_control.py`. Never hand-edit them.
-- Gate approvals, reopen and reset-exercise are instructor-terminal only; agents must not invoke them.
-- Default `run` agent orchestrates one prompt through research -> Gate 1 pause -> build -> validate -> Gate 2 pause. Follow-up prompts use `iterate` when no load-bearing fact changes, or `re-research` when technique/mechanism/telemetry/detection/environment/scope facts change or are uncertain.
+- Gate approvals must go through OpenCode's native permission prompt: agent invokes the exact gate command only in the correct phase, guard returns `ask`, instructor clicks Allow once or Reject. Never Allow always or auto-approve. Reopen/reset-exercise remain instructor-terminal only.
+- Default `run` agent orchestrates one prompt through research -> Gate 1 permission prompt -> build -> validate -> Gate 2 permission prompt. Follow-up prompts use `iterate` when no load-bearing fact changes, or `re-research` when technique/mechanism/telemetry/detection/environment/scope facts change or are uncertain.
 - Tests run only via `python3 scripts/exercise_control.py run-tests` (isolated copy). Direct pytest/shell writes are denied.
 - Researcher writes RESEARCH.md only; plan writes PLAN.md/exercise.json only; tester writes tests/variants only; reviewer writes reports/review.json only; build never edits tests/reports/protected files.
 - VM unavailable means explicit UNPROVEN and terminal `approved_unproven`, never `approved`.

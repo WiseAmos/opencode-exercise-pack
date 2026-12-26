@@ -37,7 +37,7 @@ in a finance network. Stage 1: ... Stage 2: ... They must detect X before Y."]
 2. **Gate 1 — stop for my approval.** Show me RESEARCH.md findings, kill-
    assumptions, and the slice list (scaffold, benign markers, telemetry,
    detection rules, scoring, reset/cleanup, tests, instructor guide).
-   Do not code until I approve Gate 1 in my own terminal.
+   Do not code until I click Allow once on the Gate 1 permission prompt.
 3. **Build slice by slice**, running tests after each one. Benign markers only:
    simulate the observable signal of each technique, never real malware
    behaviour, persistence, evasion, or credential theft. Scope must be an
@@ -57,7 +57,7 @@ in a finance network. Stage 1: ... Stage 2: ... They must detect X before Y."]
    VM, label it UNPROVEN and give me exact commands. Never declare done
    on plausible code.
 7. **Gate 2 — proof bundle.** Show verify output, reviewer findings/fixes,
-   simulated-vs-real and unproven lists. I approve Gate 2 in my own terminal; unproven work is approved_unproven only; you never self-approve.
+   simulated-vs-real and unproven lists. I approve Gate 2 by clicking Allow once on the permission prompt; unproven work is approved_unproven only; you never self-approve.
 8. **Escalate only if stuck.** If you loop on a bug or sources conflict, use
    the escalate subagent once with the evidence, then continue.
 

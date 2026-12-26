@@ -1,5 +1,5 @@
 ---
-description: exercise approve gate2 instructions
-agent: plan
+description: request Gate 2 approve or deny prompt
+agent: run
 ---
-Do not approve Gate 2 yourself and do not edit state/proof. Run `python3 scripts/exercise_control.py status`, summarise PROOF.md/VERIFY-REPORT.md and mode, then print exact instructor-terminal command: proven = `python3 scripts/exercise_control.py gate2-approve`; unproven = `python3 scripts/exercise_control.py gate2-approve-unproven --acknowledge-unproven`. $ARGUMENTS
+Run `python3 scripts/exercise_control.py status`, summarise PROOF.md/VERIFY-REPORT.md and mode, then invoke the exact Gate 2 command for the mode (`gate2-approve` if proven, otherwise `gate2-approve-unproven --acknowledge-unproven`) so OpenCode shows its native approve/deny permission prompt. Tell the instructor to click Allow once to approve or Reject to stop; never Allow always. $ARGUMENTS

@@ -6,7 +6,8 @@ const PROTECTED_PREFIXES = [".opencode/",".exercise/"]
 const RESEARCH_PATHS = new Set(["exercise-spec.md","research.md","plan.md","exercise.json"])
 const BUILDING_PREFIXES = ["src/","detection/","instructor/","tests/","variants/","ground-truth/","data/","runtime/"]
 const BUILDING_EXACT = new Set(["instructor.md","exercise.json","scripts/reset.py","reports/review.json"])
-const USER_ONLY_CONTROL = new Set(["gate1-approve","gate1-reject","gate2-approve","gate2-approve-unproven","reopen","reset-exercise"])
+const GATE_CONTROL = new Set(["gate1-approve","gate1-reject","gate2-approve","gate2-approve-unproven"])
+const USER_ONLY_CONTROL = new Set(["reopen","reset-exercise"])
 const AGENT_CONTROL = new Set(["status","doctor","init","research-complete","run-tests","build-complete","verify","hash-tree","iterate","re-research"])
 function normalize(resource, root) {
   if (typeof resource !== "string" || resource.trim() === "") return null
@@ -36,7 +37,15 @@ function shellVerdict(phase,command){
   if((bin==="python3"||bin==="python")&&argv[1]==="scripts/exercise_verify.py")return phase==="research"||phase==="gate1_pending"?{effect:"deny",message:"Verification is not available before Gate 1."}:null
   if((bin==="python3"||bin==="python")&&argv[1]==="scripts/exercise_control.py"){
     const action=argv[2]
-    if(USER_ONLY_CONTROL.has(action))return{effect:"deny",message:`Gate/reset action '${action}' must be run by the instructor in their own terminal, not by an agent.`}
+    if(USER_ONLY_CONTROL.has(action))return{effect:"deny",message:`Reset action '${action}' must be run by the instructor in their own terminal, not by an agent.`}
+    if(GATE_CONTROL.has(action)){
+      const gate1=action.startsWith("gate1-")
+      const requiredPhase=gate1?"gate1_pending":"gate2_pending"
+      if(phase!==requiredPhase)return{effect:"deny",message:`${gate1?"Gate 1":"Gate 2"} approval is only available in ${requiredPhase}; current phase is ${phase}.`}
+      if(action==="gate2-approve-unproven"&&cmd!=="python3 scripts/exercise_control.py gate2-approve-unproven --acknowledge-unproven")return{effect:"deny",message:"Unproven Gate 2 requires the exact --acknowledge-unproven command."}
+      if(["gate1-approve","gate2-approve"].includes(action)&&argv.length!==3)return{effect:"deny",message:"Gate approval command must be exact, with no extra arguments."}
+      return{effect:"ask",message:`${gate1?"Gate 1":"Gate 2"} decision: click Allow once to ${action.includes("reject")?"reject":"approve"}, or Reject to stop. Do not use Allow always.`}
+    }
     if(!AGENT_CONTROL.has(action))return{effect:"deny",message:`Unknown exercise_control action '${action||""}' denied.`}
     if(action==="run-tests"&&!["building","verify"].includes(phase))return{effect:"deny",message:"Tests may run only in building/verify phases."}
     if(action==="build-complete"&&phase!=="building")return{effect:"deny",message:"build-complete is legal only from building."}

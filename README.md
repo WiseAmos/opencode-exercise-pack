@@ -72,18 +72,14 @@ The default `run` agent is the one-prompt orchestrator. After installation, just
 It routes the work itself:
 
 1. **Research** — turns the prompt into `EXERCISE-SPEC.md`, delegates primary-source research to the researcher, writes `PLAN.md` and `exercise.json`, then stops for your **Gate 1** approval.
-2. **Build** — after Gate 1, type `continue` or another prompt. It implements in slices, delegates tests/variants to the tester and review to the reviewer, and fixes blocking findings.
+2. **Build** — if you click **Allow once** on the Gate 1 permission prompt, it continues in the same run: implements in slices, delegates tests/variants to the tester and review to the reviewer, and fixes blocking findings.
 3. **Validate** — runs tests through the control script, checks tester/reviewer evidence, verifies static artefacts, records VM proof or explicit UNPROVEN, then stops for your **Gate 2** approval.
 
-Gate approvals remain instructor-terminal commands so the agent cannot approve itself:
+Gate approvals use OpenCode's native permission prompt. The agent invokes the exact gate command, the guard converts it to **ask** only in the correct phase, and you click **Allow once** to approve or **Reject** to stop. Do not use **Allow always**, and do not run exercise repos in auto-approve mode, because that would bypass the click. The Python commands remain as a headless/manual fallback:
 
 ```bash
 python3 scripts/exercise_control.py gate1-approve
-
-# Only with genuine VM/log proof:
 python3 scripts/exercise_control.py gate2-approve
-
-# Without VM proof:
 python3 scripts/exercise_control.py gate2-approve-unproven --acknowledge-unproven
 ```
 

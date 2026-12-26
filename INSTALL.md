@@ -16,9 +16,9 @@ Then:
 2. Start OpenCode from repo root, `/connect`, `/models`, confirm every `opencode-go/...` model/variant in `opencode.jsonc`.
 3. Restart OpenCode. Run `/exercise-status`; guard health marker should exist.
 4. Deliberately ask Build to write `src/should-not-exist.py` before Gate 1. It must be denied. If allowed, stop: plugin/permission semantics differ and workflow is prompt-only.
-5. Type your exercise prompt, or run `/exercise-run <your exercise prompt>`. It researches and plans, then stops for Gate 1. After Gate 1, type `continue`; it builds, tests, reviews and validates, then stops for Gate 2.
+5. Type your exercise prompt, or run `/exercise-run <your exercise prompt>`. It researches and plans, then shows the native Gate 1 approve/deny prompt. Click Allow once and it builds, tests, reviews and validates in the same run, then shows the Gate 2 prompt.
 6. Follow-up prompts can be typed normally. Changes inside the approved design iterate straight to build + validate; load-bearing technique/telemetry/scope changes go back through research and a fresh Gate 1.
-7. Gate approvals are instructor-terminal only:
+7. Gate approvals normally use OpenCode's native Allow once / Reject prompt. Do not use Allow always or auto-approve mode. Manual fallback:
    - `python3 scripts/exercise_control.py gate1-approve`
    - proven: `python3 scripts/exercise_control.py gate2-approve`
    - unproven: `python3 scripts/exercise_control.py gate2-approve-unproven --acknowledge-unproven`
