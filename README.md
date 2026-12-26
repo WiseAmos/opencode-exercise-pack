@@ -1,141 +1,185 @@
 # OpenCode Exercise Pack
 
-An OpenCode-native workflow for coding out authorised cyber-range exercises that an instructor has already designed.
+**Turn one exercise idea into a researched, built and validated cyber-range exercise — with you approving the two key decisions.**
 
-It coordinates research, implementation, benign markers/canaries, telemetry, detection, scoring, reset/cleanup, tester and reviewer evidence, and instructor/IR handover. It is not for ideation, live red-teaming, or implementing attack behaviour.
+Type your exercise prompt in OpenCode. The pack researches how to build it, asks you to approve the plan, builds it, tests and reviews it, validates the result, then asks you to approve the final proof.
 
-## What this pack adds
+```text
+Your prompt
+    ↓
+Research + plan
+    ↓
+Gate 1: Allow once / Reject
+    ↓
+Build + test + review
+    ↓
+Validate
+    ↓
+Gate 2: Allow once / Reject
+```
 
-Stock OpenCode provides agents, tools, permissions, commands, skills and plugins, but it does not enforce an exercise-development validation loop by default. This pack adds:
+## What is this for?
 
-- Least-privilege researcher, plan, build, tester, reviewer, explore and escalation roles
-- A phase guard for research, Gate 1, building, verification, Gate 2 and approved states
-- Protected pack, state, evidence and secret paths
-- A shell allowlist with chaining/redirection and direct pytest denied
-- Deterministic state transitions through `scripts/exercise_control.py`
-- Hash-bound tester/reviewer evidence and stale-verification detection
-- VM-evidence-or-UNPROVEN separation, including a distinct `approved_unproven` terminal state
-- A static verifier and canonical installer/checker
+This pack is for instructors who already have an authorised cyber-range exercise in mind and want an AI coding agent to build it properly.
 
-This is accident prevention and tamper evidence, not an OS security boundary. Agent and test code still run as your OS user; use git/CI re-verification, read-only mounts or a separate OS user, and VM/container execution when stronger enforcement matters.
+It helps produce the full exercise package:
+
+- Exercise specification and stage graph
+- Primary-source research with cited claims
+- Benign markers/canaries that simulate observable signals
+- Telemetry and detection logic
+- Scoring rubric and ground truth
+- Tests and held-out variants
+- Reset and cleanup verification
+- Instructor guide and IR handover material
+- Proof report showing what passed and what remains unproven
+
+It is **not** for live red-teaming, malware development, credential theft, persistence, evasion or destructive behaviour. The goal is to simulate the signal operators must detect, not to build the real attack.
+
+## Why use it?
+
+Stock OpenCode is a capable coding agent, but it does not enforce an exercise-development process by default. This pack adds that process:
+
+- **One-prompt workflow** — describe the exercise once; the default `run` agent coordinates research, building, testing, review and validation.
+- **Research before code** — a researcher checks primary sources for mechanism, telemetry fields, detection prior art and benign test references before implementation.
+- **Human gates** — Gate 1 approves the research and plan. Gate 2 approves the final proof. Both use OpenCode's native **Allow once / Reject** permission prompt.
+- **Independent checks** — separate tester and reviewer roles write the tests and review findings. The builder cannot quietly mark its own work as done.
+- **Phase guard** — code cannot be edited before Gate 1, protected pack/state/evidence files cannot be edited by agents, and shell commands are allowlisted.
+- **Evidence, not vibes** — tester/reviewer reports are hash-bound to the exercise tree, so stale verification is detected after changes.
+- **Honest proof** — without VM/log evidence, the result is labelled **UNPROVEN** and can only finish as `approved_unproven`, never as fully approved.
+- **Easy follow-ups** — keep typing prompts after the first build. Small changes go straight to build + validate; changes to technique, telemetry, environment or scope go back through research and Gate 1.
 
 ## Requirements
 
 - OpenCode 2.x
-- An OpenCode Go subscription for the model routing in `opencode.jsonc`, or edit the model IDs for another provider
-- Python 3 for the installer, control script and verifier
-- Node.js if you want to run the guard unit tests
+- Python 3
+- An OpenCode Go subscription for the default model routing, or edit `opencode.jsonc` to use another provider
+- Node.js only if you want to run the guard unit tests
 
-The pack was live-tested with OpenCode 2.6.7 and DeepSeek V4.1 Flash through OpenRouter. The OpenCode Go catalogue and model variants still need confirmation in your own `/models` list.
+The pack was live-tested with OpenCode 2.6.7 and DeepSeek V4.1 Flash through OpenRouter. Confirm the OpenCode Go model names in your own `/models` list before your first run.
 
-## Install into an exercise repo
+## Install
 
-Clone this pack, then install it into one exercise repository:
+Install the pack into **one exercise repository**. It does not modify OpenCode itself.
 
 ```bash
 git clone https://github.com/WiseAmos/opencode-exercise-pack.git
-mkdir -p /path/to/exercise-repo
-python3 opencode-exercise-pack/scripts/install.py /path/to/exercise-repo
-cd /path/to/exercise-repo
+mkdir -p my-exercise
+python3 opencode-exercise-pack/scripts/install.py my-exercise
+cd my-exercise
 python3 scripts/install.py . --check
 python3 scripts/exercise_control.py doctor
 ```
 
-Do not copy only `opencode.jsonc`, `AGENTS.md` and `EXERCISE-SPEC.md`. That was the old fail-open path and leaves out the guard, commands, skills, state file, control script and verifier.
-
-The installer refuses to overwrite differing files unless `--force` is passed after review.
-
-## Configure OpenCode Go
-
-1. Subscribe to OpenCode Go.
-2. Leave **Use balance off** if you want the subscription to remain a hard cap.
-3. In OpenCode Console → Settings → Privacy, enable **Global** regions so the DeepSeek models appear.
-4. Start OpenCode from the exercise repo root.
-5. Run `/connect`, select OpenCode, and sign in.
-6. Run `/models` and confirm every `opencode-go/...` model and variant named in `opencode.jsonc` exists. Update renamed model IDs before building.
-7. Restart OpenCode so it reloads the config, commands, skills and plugin.
-
-## Smoke-test enforcement
-
-Before trusting the workflow:
-
-1. Run `/exercise-status`. It should report the research phase and a guard-health marker should exist.
-2. Deliberately ask the Build agent to write `src/should-not-exist.py` before Gate 1.
-3. The write must be denied.
-
-If the write is allowed, stop. Your OpenCode version's plugin or permission semantics differ, and the workflow is prompt-only in that environment.
-
-## Use the workflow
-
-The default `run` agent is the one-prompt orchestrator. After installation, just type your exercise prompt in OpenCode, or use `/exercise-run <your exercise prompt>`.
-
-It routes the work itself:
-
-1. **Research** — turns the prompt into `EXERCISE-SPEC.md`, delegates primary-source research to the researcher, writes `PLAN.md` and `exercise.json`, then stops for your **Gate 1** approval.
-2. **Build** — if you click **Allow once** on the Gate 1 permission prompt, it continues in the same run: implements in slices, delegates tests/variants to the tester and review to the reviewer, and fixes blocking findings.
-3. **Validate** — runs tests through the control script, checks tester/reviewer evidence, verifies static artefacts, records VM proof or explicit UNPROVEN, then stops for your **Gate 2** approval.
-
-Gate approvals use OpenCode's native permission prompt. The agent invokes the exact gate command, the guard converts it to **ask** only in the correct phase, and you click **Allow once** to approve or **Reject** to stop. Do not use **Allow always**, and do not run exercise repos in auto-approve mode, because that would bypass the click. The Python commands remain as a headless/manual fallback:
+Then start OpenCode from the exercise repo:
 
 ```bash
-python3 scripts/exercise_control.py gate1-approve
-python3 scripts/exercise_control.py gate2-approve
-python3 scripts/exercise_control.py gate2-approve-unproven --acknowledge-unproven
+opencode
 ```
 
-### Follow-up prompts
+In OpenCode:
 
-After an exercise is built or approved, keep typing prompts in the same repo. The `run` agent decides whether research is needed:
+1. Run `/connect` and sign in to OpenCode Go.
+2. Run `/models` and confirm the `opencode-go/...` models in `opencode.jsonc` exist. Update any renamed model IDs.
+3. Restart OpenCode.
+4. Run `/exercise-status`.
 
-- **No new research** for implementation, bug fixes, refactors, tests, docs, scoring/copy changes within the approved design, or surface variants already covered by `RESEARCH.md`. It runs `exercise_control.py iterate`, builds the change, then tests/reviews/validates again.
-- **New research** for a changed technique, mechanism, telemetry/event fields, detection prior art, environment/tool presence, scope/safety boundary, or another load-bearing external fact. It runs `exercise_control.py re-research`, updates the research/plan, and requires a fresh Gate 1 before building. If uncertain, it researches.
+For OpenCode Go, leave **Use balance off** if you want the subscription to act as a hard cap, and enable **Global** regions in OpenCode Console → Settings → Privacy if DeepSeek models do not appear.
 
-The older phase commands (`/exercise-research`, `/exercise-build`, `/exercise-verify`) remain available when you want manual control.
+### Quick enforcement check
 
-## Model routing
+Before your first real exercise, ask the agent to write `src/should-not-exist.py` before Gate 1. The guard should deny it. If it is allowed, stop: your OpenCode version is not enforcing the plugin/permissions as expected.
 
-| Role | Default model | Writes |
-|---|---|---|
-| Run (default) | DeepSeek V4.1 Flash #high | Spec/plan plus exercise implementation; orchestrates the other roles |
-| Plan | GLM-5.3 #high | `PLAN.md`, `exercise.json` |
-| Researcher | DeepSeek V4.1 Flash #high | `RESEARCH.md` |
-| Build | DeepSeek V4.1 Flash #high | Exercise implementation and instructor material |
-| Tester | DeepSeek V4.1 Flash #low | `tests/`, `variants/` |
-| Reviewer | GLM-5.3 #high | `reports/review.json` |
-| Explore | Hy4 Flash #none | None |
-| Escalate | Kimi K3.1 Pro #max | None |
+## Use it
 
-The default `run` agent is phase-bound by the guard: research-phase writes are limited to spec/plan/contract, building-phase writes to exercise roots, and it still cannot write research, tests or review reports itself. Websearch is disabled because it can require unavailable input and cancel runs; researcher, plan and reviewer use webfetch against primary sources.
+Just type your exercise prompt, or use `/exercise-run`:
 
-## Data rules
+```text
+/exercise-run Build a 60-minute SOC exercise for finance operators.
+Stage 1 emits a benign marker for suspicious process creation.
+Stage 2 emits a synthetic network beacon to an allowlisted lab host.
+Operators must detect, contain and report both stages using Sysmon-style telemetry.
+Include scoring, reset, cleanup verification and one held-out variant.
+Synthetic data only. No real malware behaviour.
+```
 
-- Synthetic data only in prompts and fixtures.
-- No real agency topology, operator results, credentials or findings.
-- Use zero-retention models for sensitive material and verify current provider retention before use.
-- Benign markers/canaries only; simulate observable signals rather than building real malware behaviour.
+What happens next:
+
+1. **Research** — the agent writes the exercise spec, delegates research, then writes the plan.
+2. **Gate 1** — you review the summary and click **Allow once** or **Reject**.
+3. **Build** — if allowed, it continues in the same run and builds the exercise.
+4. **Test + review** — tester and reviewer roles check the work; blocking findings must be fixed.
+5. **Validate** — tests, static checks and proof/UNPROVEN reporting run.
+6. **Gate 2** — you click **Allow once** or **Reject** on the final proof.
+
+Click **Allow once**, not **Allow always**. Do not use auto-approve mode in exercise repos, because it would bypass the gate clicks.
+
+## Follow-up prompts
+
+After the first build, keep typing in the same repo:
+
+```text
+Change the scoring weights and add a partial-credit case.
+```
+
+That goes straight to build + validate because it does not change the underlying technique or telemetry.
+
+```text
+Add a second telemetry source and change the detection point.
+```
+
+That goes back through research and Gate 1 because the load-bearing facts changed.
+
+Rule of thumb:
+
+- **No new research:** implementation, bug fixes, refactors, tests, docs, scoring/copy changes, covered surface variants.
+- **New research:** technique, mechanism, telemetry/event fields, detection prior art, environment/tool presence, scope or safety boundary changes.
+- **Uncertain:** research.
+
+## Commands
+
+Most users only need normal prompts or `/exercise-run`.
+
+| Command | Use |
+|---|---|
+| `/exercise-run <prompt>` | Start or continue the full workflow |
+| `/exercise-status` | Show phase, guard health, blockers and next step |
+| `/exercise-research` | Manual research phase only |
+| `/exercise-build` | Manual build phase only |
+| `/exercise-verify` | Manual validation only |
+| `/exercise-approve-gate1` | Show the Gate 1 approve/deny prompt |
+| `/exercise-approve-gate2` | Show the Gate 2 approve/deny prompt |
+
+## Safety and limits
+
+- Use synthetic data only. Do not put real credentials, agency topology, operator results or sensitive findings in prompts or fixtures.
+- Keep scope explicit: allowlisted hosts, accounts and network ranges only.
+- Benign markers/canaries only. Simulate observable signals; do not build real attack behaviour.
+- This pack is accident prevention and tamper evidence, not an OS security boundary. Agent and test code still run as your OS user.
+- For stronger enforcement, use git/CI re-verification, read-only pack mounts or a separate OS user, and run exercises in a VM/container.
+- VM proof cannot be established from builder-writable files alone. If you cannot run the snapshot VM, keep the exercise labelled UNPROVEN.
 
 ## Testing evidence
 
-See [`docs/TESTING.md`](docs/TESTING.md) for the baseline-versus-upgraded live test, spend, defects found, proven behaviour and remaining limits.
+See [`docs/TESTING.md`](docs/TESTING.md) for the live baseline-versus-upgraded test.
 
-One benign live task scored about 68/100 for the baseline pack and 88/100 for the upgraded pack. That is evidence the harness improved on that task, not proof that DeepSeek or the pack is flawless in general.
+On one frozen benign synthetic-telemetry task, the earlier pack scored about **68/100** and the upgraded pack about **88/100**. That shows the harness improved on that task; it does not prove the pack or model is flawless in general.
 
 ## Repository layout
 
 ```text
-.opencode/commands/    Phase commands
-.opencode/plugins/     Exercise phase guard
+.opencode/commands/    /exercise-run and phase commands
+.opencode/plugins/     Phase guard
 .opencode/skills/      Research, detection and VM-verification procedures
-.exercise/state.json   Initial workflow state
-scripts/install.py     Canonical installer/checker
+scripts/install.py     Installer and checker
 scripts/exercise_control.py
-                       Deterministic transitions, evidence and test runner
+                       State transitions, tests, evidence and gates
 scripts/exercise_verify.py
                        Static verifier
 AGENTS.md              Exercise-development rules
-EXERCISE-SPEC.md       Instructor exercise specification template
-INSTALL.md             Short install and smoke-test guide
+EXERCISE-SPEC.md       Exercise specification template
+INSTALL.md             Short install guide
 WORKFLOW.md            Workflow summary
-PROMPT.md              Master exercise-development prompt
-docs/TESTING.md        Live test and upgrade evidence
+PROMPT.md              Example master prompt
+docs/TESTING.md        Live test evidence and limits
 ```
