@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "exercise_id": "2a9cd604-d3d7-443d-ba08-912c46da2142",
+  "exercise": "",
+  "phase": "research",
+  "pack": {
+    "version": "2.0.0",
+    "manifest_hash": "61ead029f84a379ec6d7a71489cc6e5fb0dbf5a9edf22d4951b9cce6771b2db2"
+  },
+  "hashes": {},
+  "gate1": null,
+  "gate2": null,
+  "verify": null,
+  "history": []
+}

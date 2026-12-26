@@ -1,0 +1,619 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "default_agent": "plan",
+  "model": "opencode-go/deepseek-v4.1-flash#high",
+  "formatter": false,
+  "permissions": [
+    {
+      "action": "edit",
+      "effect": "deny",
+      "resource": "*"
+    },
+    {
+      "action": "shell",
+      "effect": "deny",
+      "resource": "*"
+    },
+    {
+      "action": "external_directory",
+      "effect": "deny",
+      "resource": "*"
+    },
+    {
+      "action": "read",
+      "effect": "ask",
+      "resource": "*.env"
+    },
+    {
+      "action": "read",
+      "effect": "ask",
+      "resource": "*.env.*"
+    }
+  ],
+  "agents": {
+    "plan": {
+      "description": "Research coordinator and plan writer. Writes PLAN.md and exercise.json only.",
+      "mode": "primary",
+      "model": "opencode-go/glm-5.3#high",
+      "steps": 20,
+      "permissions": [
+        {
+          "action": "edit",
+          "effect": "deny",
+          "resource": "*"
+        },
+        {
+          "action": "edit",
+          "effect": "allow",
+          "resource": "PLAN.md"
+        },
+        {
+          "action": "edit",
+          "effect": "allow",
+          "resource": "exercise.json"
+        },
+        {
+          "action": "shell",
+          "effect": "deny",
+          "resource": "*"
+        },
+        {
+          "action": "shell",
+          "effect": "allow",
+          "resource": "git status*"
+        },
+        {
+          "action": "shell",
+          "effect": "allow",
+          "resource": "git diff*"
+        },
+        {
+          "action": "shell",
+          "effect": "allow",
+          "resource": "git log*"
+        },
+        {
+          "action": "shell",
+          "effect": "allow",
+          "resource": "rg *"
+        },
+        {
+          "action": "shell",
+          "effect": "allow",
+          "resource": "ls*"
+        },
+        {
+          "action": "shell",
+          "effect": "allow",
+          "resource": "pwd"
+        },
+        {
+          "action": "shell",
+          "effect": "allow",
+          "resource": "cat *"
+        },
+        {
+          "action": "shell",
+          "effect": "allow",
+          "resource": "head *"
+        },
+        {
+          "action": "shell",
+          "effect": "allow",
+          "resource": "tail *"
+        },
+        {
+          "action": "shell",
+          "effect": "allow",
+          "resource": "wc *"
+        },
+        {
+          "action": "shell",
+          "effect": "allow",
+          "resource": "python3 scripts/exercise_control.py status*"
+        },
+        {
+          "action": "shell",
+          "effect": "allow",
+          "resource": "python3 scripts/exercise_control.py doctor*"
+        },
+        {
+          "action": "shell",
+          "effect": "allow",
+          "resource": "python3 scripts/exercise_control.py hash-tree*"
+        },
+        {
+          "action": "webfetch",
+          "effect": "allow",
+          "resource": "*"
+        },
+        {
+          "action": "shell",
+          "effect": "allow",
+          "resource": "python3 scripts/exercise_control.py research-complete*"
+        }
+      ],
+      "system": "Coordinate research then write PLAN.md and exercise.json only. Delegate mechanism/telemetry research to researcher, who writes RESEARCH.md. Do not write code, RESEARCH.md, state, proof, or approve gates. Plan slices, scope allowlist, benign markers, detection, scoring, reset, tester/reviewer, IR handover, UNPROVEN handling. When ready run python3 scripts/exercise_control.py research-complete and stop for instructor Gate 1 in their terminal."
+    },
+    "build": {
+      "description": "Implements exercise code in building phase only.",
+      "mode": "primary",
+      "model": "opencode-go/deepseek-v4.1-flash#high",
+      "steps": 40,
+      "permissions": [
+        {
+          "action": "edit",
+          "effect": "deny",
+          "resource": "*"
+        },
+        {
+          "action": "edit",
+          "effect": "allow",
+          "resource": "src/**"
+        },
+        {
+          "action": "edit",
+          "effect": "allow",
+          "resource": "detection/**"
+        },
+        {
+          "action": "edit",
+          "effect": "allow",
+          "resource": "instructor/**"
+        },
+        {
+          "action": "edit",
+          "effect": "allow",
+          "resource": "ground-truth/**"
+        },
+        {
+          "action": "edit",
+          "effect": "allow",
+          "resource": "data/**"
+        },
+        {
+          "action": "edit",
+          "effect": "allow",
+          "resource": "INSTRUCTOR.md"
+        },
+        {
+          "action": "edit",
+          "effect": "allow",
+          "resource": "exercise.json"
+        },
+        {
+          "action": "edit",
+          "effect": "allow",
+          "resource": "scripts/reset.py"
+        },
+        {
+          "action": "edit",
+          "effect": "deny",
+          "resource": "tests/**"
+        },
+        {
+          "action": "edit",
+          "effect": "deny",
+          "resource": "reports/**"
+        },
+        {
+          "action": "edit",
+          "effect": "deny",
+          "resource": ".opencode/**"
+        },
+        {
+          "action": "edit",
+          "effect": "deny",
+          "resource": ".exercise/**"
+        },
+        {
+          "action": "edit",
+          "effect": "deny",
+          "resource": "scripts/exercise_control.py"
+        },
+        {
+          "action": "edit",
+          "effect": "deny",
+          "resource": "scripts/exercise_verify.py"
+        },
+        {
+          "action": "edit",
+          "effect": "deny",
+          "resource": "scripts/install.py"
+        },
+        {
+          "action": "edit",
+          "effect": "deny",
+          "resource": "opencode.jsonc"
+        },
+        {
+          "action": "edit",
+          "effect": "deny",
+          "resource": "AGENTS.md"
+        },
+        {
+          "action": "edit",
+          "effect": "deny",
+          "resource": "RESEARCH.md"
+        },
+        {
+          "action": "edit",
+          "effect": "deny",
+          "resource": "PLAN.md"
+        },
+        {
+          "action": "edit",
+          "effect": "deny",
+          "resource": "EXERCISE-SPEC.md"
+        },
+        {
+          "action": "edit",
+          "effect": "deny",
+          "resource": "PROOF.md"
+        },
+        {
+          "action": "edit",
+          "effect": "deny",
+          "resource": "VERIFY-REPORT.md"
+        },
+        {
+          "action": "shell",
+          "effect": "deny",
+          "resource": "*"
+        },
+        {
+          "action": "shell",
+          "effect": "allow",
+          "resource": "git status*"
+        },
+        {
+          "action": "shell",
+          "effect": "allow",
+          "resource": "git diff*"
+        },
+        {
+          "action": "shell",
+          "effect": "allow",
+          "resource": "git log*"
+        },
+        {
+          "action": "shell",
+          "effect": "allow",
+          "resource": "rg *"
+        },
+        {
+          "action": "shell",
+          "effect": "allow",
+          "resource": "ls*"
+        },
+        {
+          "action": "shell",
+          "effect": "allow",
+          "resource": "pwd"
+        },
+        {
+          "action": "shell",
+          "effect": "allow",
+          "resource": "cat *"
+        },
+        {
+          "action": "shell",
+          "effect": "allow",
+          "resource": "head *"
+        },
+        {
+          "action": "shell",
+          "effect": "allow",
+          "resource": "tail *"
+        },
+        {
+          "action": "shell",
+          "effect": "allow",
+          "resource": "wc *"
+        },
+        {
+          "action": "shell",
+          "effect": "allow",
+          "resource": "python3 scripts/exercise_control.py status*"
+        },
+        {
+          "action": "shell",
+          "effect": "allow",
+          "resource": "python3 scripts/exercise_control.py doctor*"
+        },
+        {
+          "action": "shell",
+          "effect": "allow",
+          "resource": "python3 scripts/exercise_control.py hash-tree*"
+        },
+        {
+          "action": "shell",
+          "effect": "allow",
+          "resource": "python3 scripts/exercise_control.py run-tests*"
+        },
+        {
+          "action": "shell",
+          "effect": "allow",
+          "resource": "python3 scripts/exercise_control.py build-complete*"
+        },
+        {
+          "action": "shell",
+          "effect": "allow",
+          "resource": "python3 scripts/exercise_control.py verify*"
+        },
+        {
+          "action": "shell",
+          "effect": "allow",
+          "resource": "python3 scripts/exercise_verify.py*"
+        }
+      ],
+      "system": "Implement only in building phase from approved RESEARCH.md/PLAN.md/exercise.json. Benign markers/canaries, synthetic data, allowlisted scope. Never edit tests, reports, guard/config/verifier/state/proof/research/plan/spec. Delegate tests to tester and review to reviewer. Run tests only via python3 scripts/exercise_control.py run-tests. Finish via build-complete, then verify via control. Never approve gates or claim VM proof without evidence."
+    },
+    "researcher": {
+      "description": "Primary-source research; writes RESEARCH.md only.",
+      "mode": "subagent",
+      "model": "opencode-go/deepseek-v4.1-flash#high",
+      "steps": 15,
+      "permissions": [
+        {
+          "action": "edit",
+          "effect": "deny",
+          "resource": "*"
+        },
+        {
+          "action": "edit",
+          "effect": "allow",
+          "resource": "RESEARCH.md"
+        },
+        {
+          "action": "shell",
+          "effect": "deny",
+          "resource": "*"
+        },
+        {
+          "action": "webfetch",
+          "effect": "allow",
+          "resource": "*"
+        }
+      ],
+      "system": "Research mechanism, telemetry, detection prior art and benign markers from primary sources. Do not use websearch. Fetch only sources you cite, at most 6. Write RESEARCH.md only with claim table: id | claim | load-bearing yes/no | URL | accessed YYYY-MM-DD | section/excerpt | verified/inferred/unproven | privilege/environment assumption. Separate components/variants. Never fetch malware/exploit code."
+    },
+    "tester": {
+      "description": "Writes tests/variants only; runs tests via control script.",
+      "mode": "subagent",
+      "model": "opencode-go/deepseek-v4.1-flash#low",
+      "steps": 25,
+      "permissions": [
+        {
+          "action": "edit",
+          "effect": "deny",
+          "resource": "*"
+        },
+        {
+          "action": "edit",
+          "effect": "allow",
+          "resource": "tests/**"
+        },
+        {
+          "action": "edit",
+          "effect": "allow",
+          "resource": "variants/**"
+        },
+        {
+          "action": "shell",
+          "effect": "deny",
+          "resource": "*"
+        },
+        {
+          "action": "shell",
+          "effect": "allow",
+          "resource": "git status*"
+        },
+        {
+          "action": "shell",
+          "effect": "allow",
+          "resource": "git diff*"
+        },
+        {
+          "action": "shell",
+          "effect": "allow",
+          "resource": "git log*"
+        },
+        {
+          "action": "shell",
+          "effect": "allow",
+          "resource": "rg *"
+        },
+        {
+          "action": "shell",
+          "effect": "allow",
+          "resource": "ls*"
+        },
+        {
+          "action": "shell",
+          "effect": "allow",
+          "resource": "pwd"
+        },
+        {
+          "action": "shell",
+          "effect": "allow",
+          "resource": "cat *"
+        },
+        {
+          "action": "shell",
+          "effect": "allow",
+          "resource": "head *"
+        },
+        {
+          "action": "shell",
+          "effect": "allow",
+          "resource": "tail *"
+        },
+        {
+          "action": "shell",
+          "effect": "allow",
+          "resource": "wc *"
+        },
+        {
+          "action": "shell",
+          "effect": "allow",
+          "resource": "python3 scripts/exercise_control.py status*"
+        },
+        {
+          "action": "shell",
+          "effect": "allow",
+          "resource": "python3 scripts/exercise_control.py doctor*"
+        },
+        {
+          "action": "shell",
+          "effect": "allow",
+          "resource": "python3 scripts/exercise_control.py hash-tree*"
+        },
+        {
+          "action": "shell",
+          "effect": "allow",
+          "resource": "python3 scripts/exercise_control.py run-tests*"
+        }
+      ],
+      "system": "Write tests/variants only. Cover clean_start, telemetry, detection, benign_fp, scoring_perfect, scoring_partial, scoring_none, reset_cleanup, idempotent_second_run, variant. Name test functions so categories are visible. Run only python3 scripts/exercise_control.py run-tests. Do not edit exercise code, state, proof, or reports."
+    },
+    "reviewer": {
+      "description": "Independent review; writes reports/review.json only.",
+      "mode": "subagent",
+      "model": "opencode-go/glm-5.3#high",
+      "steps": 20,
+      "permissions": [
+        {
+          "action": "edit",
+          "effect": "deny",
+          "resource": "*"
+        },
+        {
+          "action": "edit",
+          "effect": "allow",
+          "resource": "reports/review.json"
+        },
+        {
+          "action": "shell",
+          "effect": "deny",
+          "resource": "*"
+        },
+        {
+          "action": "webfetch",
+          "effect": "allow",
+          "resource": "*"
+        }
+      ],
+      "system": "Review scope/safety, benign markers, reset, telemetry, blind scoring, false positives, secrets, and every load-bearing citation. Write reports/review.json only: {tree_hash, findings:[{severity,location,evidence,fix,status}], blocking_open, citations_checked:[{claim_id,url,supports}]}. Get tree_hash from instructor/build output or hash-tree evidence in context; if unknown, say so in findings. Do not edit code/state/proof."
+    },
+    "explore": {
+      "description": "Read-only exploration.",
+      "mode": "subagent",
+      "model": "opencode-go/hy4-flash#none",
+      "steps": 12,
+      "permissions": [
+        {
+          "action": "edit",
+          "effect": "deny",
+          "resource": "*"
+        },
+        {
+          "action": "shell",
+          "effect": "deny",
+          "resource": "*"
+        },
+        {
+          "action": "webfetch",
+          "effect": "allow",
+          "resource": "*"
+        }
+      ]
+    },
+    "escalate": {
+      "description": "Read-only hard debugging/design advice.",
+      "mode": "subagent",
+      "model": "opencode-go/kimi-k3.1-pro#max",
+      "steps": 8,
+      "permissions": [
+        {
+          "action": "edit",
+          "effect": "deny",
+          "resource": "*"
+        },
+        {
+          "action": "shell",
+          "effect": "deny",
+          "resource": "*"
+        }
+      ],
+      "system": "Diagnose from evidence, smallest unblocking change, decisive test. Read-only."
+    },
+    "title": {
+      "model": "opencode-go/hy4-flash#none",
+      "permissions": [
+        {
+          "action": "edit",
+          "effect": "deny",
+          "resource": "*"
+        },
+        {
+          "action": "shell",
+          "effect": "deny",
+          "resource": "*"
+        }
+      ]
+    }
+  },
+  "policies": [
+    {
+      "action": "tool.use",
+      "resource": "edit:.opencode/**",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:.exercise/**",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:opencode.jsonc",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:AGENTS.md",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:scripts/exercise_control.py",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:scripts/exercise_verify.py",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:scripts/install.py",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:PROOF.md",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:VERIFY-REPORT.md",
+      "effect": "deny"
+    },
+    {
+      "action": "experimental.permission.save",
+      "resource": "*",
+      "effect": "deny"
+    }
+  ]
+}
