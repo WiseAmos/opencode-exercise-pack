@@ -4,8 +4,8 @@
   "exercise": "",
   "phase": "research",
   "pack": {
-    "version": "2.0.0",
-    "manifest_hash": "61ead029f84a379ec6d7a71489cc6e5fb0dbf5a9edf22d4951b9cce6771b2db2"
+    "version": "2.1.0",
+    "manifest_hash": "feaa3a1ae172ef8295645e2aae24216cd11a466af2d00be0cb5b093eaf51b7ee"
   },
   "hashes": {},
   "gate1": null,

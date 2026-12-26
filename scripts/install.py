@@ -4,7 +4,7 @@ import argparse, hashlib, shutil, sys
 from pathlib import Path
 FILES=[
 "opencode.jsonc","AGENTS.md","EXERCISE-SPEC.md","WORKFLOW.md","PROMPT.md","INSTALL.md","PACK-VERSION","PACK-MANIFEST.sha256",
-".opencode/commands/exercise-research.md",".opencode/commands/exercise-approve-gate1.md",".opencode/commands/exercise-build.md",
+".opencode/commands/exercise-run.md",".opencode/commands/exercise-research.md",".opencode/commands/exercise-approve-gate1.md",".opencode/commands/exercise-build.md",
 ".opencode/commands/exercise-verify.md",".opencode/commands/exercise-approve-gate2.md",".opencode/commands/exercise-status.md",
 ".opencode/plugins/exercise-guard/index.ts",".opencode/plugins/exercise-guard/guard.js",".opencode/plugins/exercise-guard/guard.test.js",
 ".opencode/skills/exercise-research/SKILL.md",".opencode/skills/detection-rule/SKILL.md",".opencode/skills/vm-verify/SKILL.md",
@@ -30,6 +30,6 @@ def main():
     for rel in FILES:
         out=dst/rel; out.parent.mkdir(parents=True,exist_ok=True); shutil.copy2(src/rel,out)
     print(f"installed canonical pack into {dst}")
-    print("Next: restart OpenCode there, /models, /exercise-status, deliberate pre-Gate-1 write must be denied.")
+    print("Next: restart OpenCode there, /models, /exercise-status, deliberate pre-Gate-1 write must be denied, then type your exercise prompt or /exercise-run <prompt>.")
     return 0
 if __name__=="__main__": sys.exit(main())

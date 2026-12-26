@@ -1,6 +1,6 @@
 # Master prompt — build my exercise
 
-Use with `/exercise-research` first; do not paste into Build to bypass gates. Fill in the bracketed parts.
+Type this as a normal prompt to the default `run` agent, or use `/exercise-run` with it. It will research, pause for Gate 1, then build and validate after approval. Fill in the bracketed parts.
 Delete any line that doesn't apply; rough notes are fine, the agent will
 research and structure the rest.
 

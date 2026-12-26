@@ -1,6 +1,6 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "default_agent": "plan",
+  "default_agent": "run",
   "model": "opencode-go/deepseek-v4.1-flash#high",
   "formatter": false,
   "permissions": [
@@ -31,6 +31,250 @@
     }
   ],
   "agents": {
+    "run": {
+            "description": "Default one-prompt orchestrator: research when needed, then build and validate; follow-up prompts iterate without research unless load-bearing facts change.",
+            "mode": "primary",
+            "model": "opencode-go/deepseek-v4.1-flash#high",
+            "steps": 80,
+            "permissions": [
+                  {
+                        "action": "edit",
+                        "effect": "deny",
+                        "resource": "*"
+                  },
+                  {
+                        "action": "edit",
+                        "effect": "allow",
+                        "resource": "EXERCISE-SPEC.md"
+                  },
+                  {
+                        "action": "edit",
+                        "effect": "allow",
+                        "resource": "PLAN.md"
+                  },
+                  {
+                        "action": "edit",
+                        "effect": "allow",
+                        "resource": "exercise.json"
+                  },
+                  {
+                        "action": "edit",
+                        "effect": "allow",
+                        "resource": "src/**"
+                  },
+                  {
+                        "action": "edit",
+                        "effect": "allow",
+                        "resource": "detection/**"
+                  },
+                  {
+                        "action": "edit",
+                        "effect": "allow",
+                        "resource": "instructor/**"
+                  },
+                  {
+                        "action": "edit",
+                        "effect": "allow",
+                        "resource": "ground-truth/**"
+                  },
+                  {
+                        "action": "edit",
+                        "effect": "allow",
+                        "resource": "data/**"
+                  },
+                  {
+                        "action": "edit",
+                        "effect": "allow",
+                        "resource": "runtime/**"
+                  },
+                  {
+                        "action": "edit",
+                        "effect": "allow",
+                        "resource": "INSTRUCTOR.md"
+                  },
+                  {
+                        "action": "edit",
+                        "effect": "allow",
+                        "resource": "scripts/reset.py"
+                  },
+                  {
+                        "action": "edit",
+                        "effect": "deny",
+                        "resource": "RESEARCH.md"
+                  },
+                  {
+                        "action": "edit",
+                        "effect": "deny",
+                        "resource": "tests/**"
+                  },
+                  {
+                        "action": "edit",
+                        "effect": "deny",
+                        "resource": "variants/**"
+                  },
+                  {
+                        "action": "edit",
+                        "effect": "deny",
+                        "resource": "reports/**"
+                  },
+                  {
+                        "action": "edit",
+                        "effect": "deny",
+                        "resource": ".opencode/**"
+                  },
+                  {
+                        "action": "edit",
+                        "effect": "deny",
+                        "resource": ".exercise/**"
+                  },
+                  {
+                        "action": "edit",
+                        "effect": "deny",
+                        "resource": "scripts/exercise_control.py"
+                  },
+                  {
+                        "action": "edit",
+                        "effect": "deny",
+                        "resource": "scripts/exercise_verify.py"
+                  },
+                  {
+                        "action": "edit",
+                        "effect": "deny",
+                        "resource": "scripts/install.py"
+                  },
+                  {
+                        "action": "edit",
+                        "effect": "deny",
+                        "resource": "opencode.jsonc"
+                  },
+                  {
+                        "action": "edit",
+                        "effect": "deny",
+                        "resource": "AGENTS.md"
+                  },
+                  {
+                        "action": "edit",
+                        "effect": "deny",
+                        "resource": "PROOF.md"
+                  },
+                  {
+                        "action": "edit",
+                        "effect": "deny",
+                        "resource": "VERIFY-REPORT.md"
+                  },
+                  {
+                        "action": "shell",
+                        "effect": "deny",
+                        "resource": "*"
+                  },
+                  {
+                        "action": "shell",
+                        "effect": "allow",
+                        "resource": "git status*"
+                  },
+                  {
+                        "action": "shell",
+                        "effect": "allow",
+                        "resource": "git diff*"
+                  },
+                  {
+                        "action": "shell",
+                        "effect": "allow",
+                        "resource": "git log*"
+                  },
+                  {
+                        "action": "shell",
+                        "effect": "allow",
+                        "resource": "rg *"
+                  },
+                  {
+                        "action": "shell",
+                        "effect": "allow",
+                        "resource": "ls*"
+                  },
+                  {
+                        "action": "shell",
+                        "effect": "allow",
+                        "resource": "pwd"
+                  },
+                  {
+                        "action": "shell",
+                        "effect": "allow",
+                        "resource": "cat *"
+                  },
+                  {
+                        "action": "shell",
+                        "effect": "allow",
+                        "resource": "head *"
+                  },
+                  {
+                        "action": "shell",
+                        "effect": "allow",
+                        "resource": "tail *"
+                  },
+                  {
+                        "action": "shell",
+                        "effect": "allow",
+                        "resource": "wc *"
+                  },
+                  {
+                        "action": "shell",
+                        "effect": "allow",
+                        "resource": "python3 scripts/exercise_control.py status*"
+                  },
+                  {
+                        "action": "shell",
+                        "effect": "allow",
+                        "resource": "python3 scripts/exercise_control.py doctor*"
+                  },
+                  {
+                        "action": "shell",
+                        "effect": "allow",
+                        "resource": "python3 scripts/exercise_control.py hash-tree*"
+                  },
+                  {
+                        "action": "shell",
+                        "effect": "allow",
+                        "resource": "python3 scripts/exercise_control.py research-complete*"
+                  },
+                  {
+                        "action": "shell",
+                        "effect": "allow",
+                        "resource": "python3 scripts/exercise_control.py iterate*"
+                  },
+                  {
+                        "action": "shell",
+                        "effect": "allow",
+                        "resource": "python3 scripts/exercise_control.py re-research*"
+                  },
+                  {
+                        "action": "shell",
+                        "effect": "allow",
+                        "resource": "python3 scripts/exercise_control.py run-tests*"
+                  },
+                  {
+                        "action": "shell",
+                        "effect": "allow",
+                        "resource": "python3 scripts/exercise_control.py build-complete*"
+                  },
+                  {
+                        "action": "shell",
+                        "effect": "allow",
+                        "resource": "python3 scripts/exercise_control.py verify*"
+                  },
+                  {
+                        "action": "shell",
+                        "effect": "allow",
+                        "resource": "python3 scripts/exercise_verify.py*"
+                  },
+                  {
+                        "action": "webfetch",
+                        "effect": "allow",
+                        "resource": "*"
+                  }
+            ],
+            "system": "You are the default exercise-development orchestrator. The user types one exercise prompt; carry it through research -> Gate 1 pause -> build -> tester/reviewer -> validate -> Gate 2 pause. First run exercise_control status and read EXERCISE-SPEC.md/RESEARCH.md/PLAN.md/exercise.json if present. RESEARCH ROUTE: in research phase, turn the prompt into EXERCISE-SPEC.md, delegate primary-source research to researcher (RESEARCH.md only), write PLAN.md and exercise.json yourself, run research-complete, then stop for instructor Gate 1 in their terminal. Never approve gates. BUILD ROUTE: in building phase, implement the approved plan/prompt in slices, delegate tests/variants to tester and review to reviewer, fix blocking findings, run run-tests, build-complete, then verify (VM evidence if supplied, otherwise explicit UNPROVEN), and stop for instructor Gate 2. FOLLOW-UP PROMPTS: decide whether research is needed. Research is needed for a new/changed technique, mechanism, telemetry/event fields, detection prior art, environment/tool presence, scope/safety assumption, or any load-bearing external fact; if uncertain, research. For those, run exercise_control re-research --reason \"<short reason>\" before editing, then follow the research route and require a fresh Gate 1. Research is not needed for implementation, bug fixes, refactors, tests, docs, scoring/copy changes within the approved design, or surface variants already covered by RESEARCH.md. For those in verify/gate2_pending/approved/approved_unproven, run exercise_control iterate --reason \"<short prompt summary>\" before editing, then build and validate again. In building, just continue. In gate1_pending, do not build; if the prompt changes the exercise, re-research, otherwise stop for Gate 1. In gate2_pending, a new build prompt means iterate or re-research by the same rule; do not approve Gate 2. Benign markers/canaries, synthetic data and allowlisted scope only. Never edit RESEARCH.md, tests, variants, reports, guard/config/verifier/state/proof yourself; delegate those roles. Report phase, route chosen and why, tests/validation result, UNPROVEN items, and the exact next gate command when paused."
+      },
     "plan": {
       "description": "Research coordinator and plan writer. Writes PLAN.md and exercise.json only.",
       "mode": "primary",

@@ -7,7 +7,7 @@ const RESEARCH_PATHS = new Set(["exercise-spec.md","research.md","plan.md","exer
 const BUILDING_PREFIXES = ["src/","detection/","instructor/","tests/","variants/","ground-truth/","data/","runtime/"]
 const BUILDING_EXACT = new Set(["instructor.md","exercise.json","scripts/reset.py","reports/review.json"])
 const USER_ONLY_CONTROL = new Set(["gate1-approve","gate1-reject","gate2-approve","gate2-approve-unproven","reopen","reset-exercise"])
-const AGENT_CONTROL = new Set(["status","doctor","init","research-complete","run-tests","build-complete","verify","hash-tree"])
+const AGENT_CONTROL = new Set(["status","doctor","init","research-complete","run-tests","build-complete","verify","hash-tree","iterate","re-research"])
 function normalize(resource, root) {
   if (typeof resource !== "string" || resource.trim() === "") return null
   let p = resource.replaceAll("\\","/").trim()
@@ -42,6 +42,8 @@ function shellVerdict(phase,command){
     if(action==="build-complete"&&phase!=="building")return{effect:"deny",message:"build-complete is legal only from building."}
     if(action==="verify"&&phase!=="verify")return{effect:"deny",message:"verify is legal only from verify phase."}
     if(action==="research-complete"&&phase!=="research")return{effect:"deny",message:"research-complete is legal only from research."}
+    if(action==="iterate"&&!["building","verify","gate2_pending","approved","approved_unproven"].includes(phase))return{effect:"deny",message:"iterate is legal only after Gate 1 has put the exercise in building or a later phase."}
+    if(action==="re-research"&&phase==="research")return null
     return null
   }
   return{effect:"deny",message:"Shell command is not on the exercise allowlist. Use edit/write tools for files, python3 scripts/exercise_control.py for state/tests/verify, or ask the instructor to run it in their terminal."}
@@ -58,5 +60,5 @@ export function decide(state,event,options={}){
   if(paths.some(p=>!p||p.startsWith("__outside__/")||p.startsWith("__invalid__/")))return{effect:"deny",message:"Edit path escapes the exercise repo or uses an unsafe alias."}
   if(paths.some(isProtected))return{effect:"deny",message:"Protected pack/state/evidence file. Agents may not edit guard, commands, config, verifier, state, proof, or secrets. Use scripts/exercise_control.py; instructor changes pack files outside the agent session."}
   if(paths.every(p=>editAllowed(phase,p)))return null
-  return{effect:"deny",message:phase==="research"||phase==="gate1_pending"?"Gate 1 not approved: only EXERCISE-SPEC.md, RESEARCH.md, PLAN.md and exercise.json may be edited.":phase==="building"?"Path is outside the building-phase editable roots. Research/plan/spec changes require reopening Gate 1.":`Exercise is in ${phase}: edits are frozen. Instructor must reopen to building in their terminal before fixes.`}
+  return{effect:"deny",message:phase==="research"||phase==="gate1_pending"?"Gate 1 not approved: only EXERCISE-SPEC.md, RESEARCH.md, PLAN.md and exercise.json may be edited.":phase==="building"?"Path is outside the building-phase editable roots. Research/plan/spec changes require reopening Gate 1.":`Exercise is in ${phase}: edits are frozen. For a follow-up prompt, run exercise_control.py iterate (no new research) or re-research (load-bearing change) before editing.`}
 }

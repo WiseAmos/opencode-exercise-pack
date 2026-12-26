@@ -38,3 +38,12 @@ test("shell allowlist blocks writes/chaining/gates",()=>{
  assert.equal(shell("research","git status"),null)
  assert.equal(shell("building","rg --pre cat x").effect,"deny")
 })
+test("follow-up iterate and re-research routes",()=>{
+ assert.equal(shell("approved","python3 scripts/exercise_control.py iterate --reason scoring tweak"),null)
+ assert.equal(shell("gate2_pending","python3 scripts/exercise_control.py iterate"),null)
+ assert.equal(shell("research","python3 scripts/exercise_control.py iterate").effect,"deny")
+ assert.equal(shell("gate1_pending","python3 scripts/exercise_control.py iterate").effect,"deny")
+ assert.equal(shell("approved_unproven","python3 scripts/exercise_control.py re-research --reason new telemetry"),null)
+ assert.equal(shell("building","python3 scripts/exercise_control.py re-research"),null)
+ assert.equal(shell("approved","python3 scripts/exercise_control.py gate2-approve").effect,"deny")
+})

@@ -1,6 +1,6 @@
 # Exercise spec — <name>
 
-Fill this in with your idea, then run `/exercise-research`. Do not tell Build to implement before Gate 1.
+Optional: the default `run` agent can fill this in from your prompt. If you edit it yourself, then type `continue` or `/exercise-run`. Do not tell Build to implement before Gate 1.
 Keep it to one page. The agent codes; you decide.
 
 ## Objective

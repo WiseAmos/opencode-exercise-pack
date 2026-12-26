@@ -11,8 +11,10 @@ from pathlib import Path
 
 PHASES=["research","gate1_pending","building","verify","gate2_pending","approved","approved_unproven"]
 LEGAL={("research","gate1_pending"),("gate1_pending","building"),("gate1_pending","research"),
-("building","verify"),("verify","gate2_pending"),("verify","building"),("gate2_pending","building"),
-("gate2_pending","approved"),("gate2_pending","approved_unproven"),("approved","research"),("approved_unproven","research")}
+("building","verify"),("building","research"),("verify","gate2_pending"),("verify","building"),("verify","research"),
+("gate2_pending","building"),("gate2_pending","research"),
+("gate2_pending","approved"),("gate2_pending","approved_unproven"),
+("approved","building"),("approved","research"),("approved_unproven","building"),("approved_unproven","research")}
 REQUIRED=["EXERCISE-SPEC.md","RESEARCH.md","PLAN.md","exercise.json","INSTRUCTOR.md"]
 TREE_FILES=["EXERCISE-SPEC.md","RESEARCH.md","PLAN.md","exercise.json","INSTRUCTOR.md"]
 TREE_DIRS=["src","detection","tests","variants","ground-truth","data","instructor"]
@@ -363,6 +365,35 @@ def cmd_reopen(args):
     root=root_of(args); s=load_state(root)
     if s["phase"] not in ("verify","gate2_pending"): raise SystemExit("FAIL reopen only from verify/gate2_pending")
     s["verify"]=None; s["gate2"]=None; transition(root,s,"building","user-terminal",args.reason or "reopened"); return 0
+def cmd_iterate(args):
+    """Follow-up build prompt that does not need new research.
+
+    The user's new prompt is the authorisation to leave a frozen/verified
+    state. Gate 1 and the approved research/plan remain in force; prior
+    verification and Gate 2 are cleared because the tree is about to change.
+    """
+    root=root_of(args); s=load_state(root)
+    if s["phase"]=="building":
+        print("already building; continue with the follow-up prompt"); return 0
+    if s["phase"] not in ("verify","gate2_pending","approved","approved_unproven"):
+        raise SystemExit("FAIL iterate only from building/verify/gate2_pending/approved states; research or Gate 1 must finish first")
+    if not s.get("gate1"):
+        raise SystemExit("FAIL iterate requires an approved Gate 1; use re-research/research-complete first")
+    s["verify"]=None; s["gate2"]=None
+    transition(root,s,"building","user-prompt",args.reason or "follow-up build prompt; no new research required")
+    return 0
+def cmd_re_research(args):
+    """Follow-up prompt that changes load-bearing facts or design.
+
+    Clears Gate 1/Gate 2/verification so the revised exercise must pass
+    research-complete and a fresh instructor Gate 1 before building.
+    """
+    root=root_of(args); s=load_state(root)
+    if s["phase"]=="research":
+        print("already research; continue with the revised prompt"); return 0
+    s["hashes"]={}; s["gate1"]=None; s["gate2"]=None; s["verify"]=None
+    transition(root,s,"research","user-prompt",args.reason or "follow-up prompt requires new research")
+    return 0
 def cmd_reset_exercise(args):
     root=root_of(args); s=load_state(root)
     if s["phase"] not in ("approved","approved_unproven"): raise SystemExit("FAIL reset-exercise only from approved states")
@@ -381,10 +412,10 @@ def cmd_static(args):
 def main():
     ap=argparse.ArgumentParser(); ap.add_argument("--root",default=".")
     sub=ap.add_subparsers(dest="action",required=True)
-    for name in ["init","status","doctor","research-complete","gate1-approve","gate1-reject","run-tests","build-complete","verify","gate2-approve","gate2-approve-unproven","reopen","reset-exercise","hash-tree","static"]:
-        p=sub.add_parser(name); p.add_argument("--root",default=".")
+    for name in ["init","status","doctor","research-complete","gate1-approve","gate1-reject","run-tests","build-complete","verify","gate2-approve","gate2-approve-unproven","reopen","iterate","re-research","reset-exercise","hash-tree","static"]:
+        p=sub.add_parser(name); p.add_argument("--root",default=argparse.SUPPRESS)
         if name=="init": p.add_argument("--force",action="store_true")
-        if name in ("gate1-reject","reopen"): p.add_argument("--reason",default="")
+        if name in ("gate1-reject","reopen","iterate","re-research"): p.add_argument("--reason",default="")
         if name=="verify":
             p.add_argument("--unproven",action="store_true"); p.add_argument("--reason",default="")
             p.add_argument("--command",action="append",default=[]); p.add_argument("--vm-evidence",default="")
@@ -392,7 +423,7 @@ def main():
     args=ap.parse_args()
     dispatch={"init":cmd_init,"status":cmd_status,"doctor":cmd_doctor,"research-complete":cmd_research_complete,
       "gate1-approve":cmd_gate1,"gate1-reject":cmd_gate1,"run-tests":cmd_run_tests,"build-complete":cmd_build_complete,
-      "verify":cmd_verify,"gate2-approve":cmd_gate2,"gate2-approve-unproven":cmd_gate2,"reopen":cmd_reopen,
+      "verify":cmd_verify,"gate2-approve":cmd_gate2,"gate2-approve-unproven":cmd_gate2,"reopen":cmd_reopen,"iterate":cmd_iterate,"re-research":cmd_re_research,
       "reset-exercise":cmd_reset_exercise,"hash-tree":cmd_hash_tree,"static":cmd_static}
     return dispatch[args.action](args)
 if __name__=="__main__": sys.exit(main())

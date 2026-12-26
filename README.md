@@ -67,43 +67,40 @@ If the write is allowed, stop. Your OpenCode version's plugin or permission sema
 
 ## Use the workflow
 
-1. Fill in `EXERCISE-SPEC.md` with the exercise you have already designed, including scope allowlist, stages, telemetry, detection, scoring, reset and handover requirements.
-2. Run `/exercise-research`.
-   - Researcher writes `RESEARCH.md` from primary sources.
-   - Plan writes `PLAN.md` and `exercise.json`.
-3. Review the research and plan yourself.
-4. Approve Gate 1 from your own terminal:
+The default `run` agent is the one-prompt orchestrator. After installation, just type your exercise prompt in OpenCode, or use `/exercise-run <your exercise prompt>`.
 
-   ```bash
-   python3 scripts/exercise_control.py gate1-approve
-   ```
+It routes the work itself:
 
-5. Run `/exercise-build`.
-   - Build implements in slices.
-   - Tester writes tests and held-out variants.
-   - Reviewer writes structured findings to `reports/review.json`.
-   - Tests run through the control script in an isolated copy.
-6. Run `/exercise-verify`.
-   - Static verification checks required artefacts and evidence.
-   - VM/log evidence is required for a proven result.
-   - Without VM proof, the exercise must remain explicitly UNPROVEN.
-7. Review the proof bundle yourself.
-8. Approve Gate 2 from your own terminal:
+1. **Research** — turns the prompt into `EXERCISE-SPEC.md`, delegates primary-source research to the researcher, writes `PLAN.md` and `exercise.json`, then stops for your **Gate 1** approval.
+2. **Build** — after Gate 1, type `continue` or another prompt. It implements in slices, delegates tests/variants to the tester and review to the reviewer, and fixes blocking findings.
+3. **Validate** — runs tests through the control script, checks tester/reviewer evidence, verifies static artefacts, records VM proof or explicit UNPROVEN, then stops for your **Gate 2** approval.
 
-   ```bash
-   # Only with genuine VM/log proof:
-   python3 scripts/exercise_control.py gate2-approve
+Gate approvals remain instructor-terminal commands so the agent cannot approve itself:
 
-   # Without VM proof:
-   python3 scripts/exercise_control.py gate2-approve-unproven --acknowledge-unproven
-   ```
+```bash
+python3 scripts/exercise_control.py gate1-approve
 
-Gate approvals are instructor-terminal actions. Agents are denied those actions and must not approve their own work.
+# Only with genuine VM/log proof:
+python3 scripts/exercise_control.py gate2-approve
+
+# Without VM proof:
+python3 scripts/exercise_control.py gate2-approve-unproven --acknowledge-unproven
+```
+
+### Follow-up prompts
+
+After an exercise is built or approved, keep typing prompts in the same repo. The `run` agent decides whether research is needed:
+
+- **No new research** for implementation, bug fixes, refactors, tests, docs, scoring/copy changes within the approved design, or surface variants already covered by `RESEARCH.md`. It runs `exercise_control.py iterate`, builds the change, then tests/reviews/validates again.
+- **New research** for a changed technique, mechanism, telemetry/event fields, detection prior art, environment/tool presence, scope/safety boundary, or another load-bearing external fact. It runs `exercise_control.py re-research`, updates the research/plan, and requires a fresh Gate 1 before building. If uncertain, it researches.
+
+The older phase commands (`/exercise-research`, `/exercise-build`, `/exercise-verify`) remain available when you want manual control.
 
 ## Model routing
 
 | Role | Default model | Writes |
 |---|---|---|
+| Run (default) | DeepSeek V4.1 Flash #high | Spec/plan plus exercise implementation; orchestrates the other roles |
 | Plan | GLM-5.3 #high | `PLAN.md`, `exercise.json` |
 | Researcher | DeepSeek V4.1 Flash #high | `RESEARCH.md` |
 | Build | DeepSeek V4.1 Flash #high | Exercise implementation and instructor material |
@@ -112,7 +109,7 @@ Gate approvals are instructor-terminal actions. Agents are denied those actions 
 | Explore | Hy4 Flash #none | None |
 | Escalate | Kimi K3.1 Pro #max | None |
 
-There is no general-purpose writer. Websearch is disabled because it can require unavailable input and cancel runs; researcher, plan and reviewer use webfetch against primary sources.
+The default `run` agent is phase-bound by the guard: research-phase writes are limited to spec/plan/contract, building-phase writes to exercise roots, and it still cannot write research, tests or review reports itself. Websearch is disabled because it can require unavailable input and cancel runs; researcher, plan and reviewer use webfetch against primary sources.
 
 ## Data rules
 
